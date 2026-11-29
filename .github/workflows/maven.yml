@@ -129,19 +129,22 @@ jobs:
           archive: false
           if-no-files-found: error
       - name: Publish raw JAR to GitHub Release
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || github.ref_name == github.event.repository.default_branch
+        if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           JAR: ${{ steps.project.outputs.jar }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="v${RELEASE_VERSION}"; fi
+          TAG="v${RELEASE_VERSION}"
+          if [[ "$GITHUB_REF" != "refs/tags/$TAG" ]]; then
+            echo "Release tag must match $TAG." >&2
+            exit 1
+          fi
           TITLE="SF_SlimefunAdvancements ${RELEASE_VERSION}"
           NOTES="SlimefunAdvancements 1.0.7 keeps the GuizhanLib-free runtime and existing advancement behavior, removes the unused stale JEG compile dependency, and forks javac for reliable Java 25 / Paper 26.3 compatibility compilation."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR" --clobber
-            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
-          else
-            gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES"
+            echo "Release $TAG already exists; refusing to change published assets." >&2
+            exit 1
           fi
+          gh release create "$TAG" "$JAR" --verify-tag --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES"
