@@ -57,7 +57,7 @@ public final class SFAdvancements extends JavaPlugin implements SlimefunAddon {
     @Override
     public void onEnable() {
         instance = this;
-        getLogger().info("Achievement unlocked: the legacy continues! | Original SlimefunAdvancements by char321 | Maintained by wickidcow");
+        getLogger().info("✦ 🏆 Loading SlimefunAdvancements... ✦ | Original SlimefunAdvancements by char321 | Maintained by wickidcow");
 
         config = new Config(this);
         enforceRecipeSafeConfig();
